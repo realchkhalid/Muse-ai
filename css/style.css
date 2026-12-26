@@ -39,3 +39,10 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 code{background:var(--panel2);padding:2px 6px;border-radius:5px;font-size:.92em}
 footer.site{border-top:1px solid var(--border);padding:20px 0 34px;color:var(--muted);font-size:.9rem}
 @media (max-width:560px){h1{font-size:1.55rem}.calc{padding:16px}}
+table.specs{width:100%;border-collapse:collapse;margin:18px 0;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+table.specs th,table.specs td{padding:9px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+table.specs th{color:var(--muted);font-weight:600;width:38%}
+table.specs tr:last-child th,table.specs tr:last-child td{border-bottom:none}
+.sources{color:var(--muted);font-size:.88rem;border-top:1px solid var(--border);margin-top:28px;padding-top:12px}
+.related{margin-top:24px}
+.related ul{padding-left:1.2em}
