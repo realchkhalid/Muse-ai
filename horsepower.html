@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horsepower Estimator — From Quarter-Mile Trap Speed and ET</title>
+<meta name="description" content="Estimate real horsepower from quarter-mile trap speed or elapsed time and race weight using the classic Hale formulas.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="logo" href="index.html">Muscle Car <span>Tools</span></a>
+<nav class="main">
+<a href="gear-ratio.html">Gear Ratio</a>
+<a href="tire-size.html">Tire Size</a>
+<a href="displacement.html">Displacement</a>
+<a href="horsepower.html" class="active">Horsepower</a>
+<a href="quarter-mile.html">Quarter-Mile ET</a>
+</nav>
+</div></header>
+<main><div class="wrap">
+<h1>Horsepower Estimator</h1>
+<p class="lede">Dyno sheets can flatter; the time slip does not lie. Enter your race weight (car + driver + fuel) and either your trap speed or your ET to estimate the horsepower the car is really making. Defaults: a 3,800&nbsp;lb Charger trapping 105&nbsp;mph.</p>
+
+<div class="calc">
+<div class="grid">
+<div><label for="weight">Race weight (lb, car + driver)</label><input id="weight" type="number" step="10" min="500" value="3800"></div>
+<div><label for="trap">Trap speed (mph)</label><input id="trap" type="number" step="0.5" min="0" value="105"></div>
+<div><label for="et">Quarter-mile ET (seconds)</label><input id="et" type="number" step="0.01" min="0" value="13.00"></div>
+</div>
+<div class="results"><table>
+<tr><td>Horsepower from trap speed</td><td class="v" id="r-hp-trap">—</td></tr>
+<tr><td>Horsepower from ET</td><td class="v" id="r-hp-et">—</td></tr>
+<tr><td>Power-to-weight</td><td class="v" id="r-ptw">—</td></tr>
+</table></div>
+</div>
+
+<h2>How it works</h2>
+<p>These are the classic Hale formulas drag racers have used for decades: <code>HP = weight × (trap mph ÷ 234)³</code> and <code>HP = weight ÷ (ET ÷ 5.825)³</code>. The trap-speed version is the more honest of the two, because ET depends heavily on launch and traction while trap speed mostly reflects power.</p>
+<p>If the two estimates disagree, that tells a story. Horsepower from ET well below horsepower from trap speed usually means the car is spinning or leaving soft — the power is there, the first 60 feet are not. Close agreement means the combination is well sorted.</p>
+<p>Remember that factory muscle-era ratings were gross horsepower, measured on a stand with no accessories and open exhaust. A 375&nbsp;hp 440 Magnum in a 3,800&nbsp;lb Charger typically shows around 340&nbsp;hp by the trap-speed formula on a good pass — that gap is drivetrain loss and rating method, not a sick engine. Going the other way, predict your ET from power on the <a href="quarter-mile.html">quarter-mile estimator</a>.</p>
+</div></main>
+<footer class="site"><div class="wrap">Muscle Car Tools — estimates only; verify before buying parts.</div></footer>
+<script src="js/calculators.js"></script>
+<script>
+(function(){
+  var ids=["weight","trap","et"];
+  function val(id){return parseFloat(document.getElementById(id).value);}
+  function fmt(n,d){return isFinite(n)?n.toFixed(d):"—";}
+  function update(){
+    var w=val("weight");
+    var hpTrap=MuscleCalc.hpFromTrapSpeed(w,val("trap"));
+    var hpEt=MuscleCalc.hpFromEt(w,val("et"));
+    document.getElementById("r-hp-trap").textContent=fmt(hpTrap,0)+" hp";
+    document.getElementById("r-hp-et").textContent=fmt(hpEt,0)+" hp";
+    document.getElementById("r-ptw").textContent=fmt(w/hpTrap,1)+" lb per hp";
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener("input",update);});
+  update();
+})();
+</script>
+</body>
+</html>

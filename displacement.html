@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine Displacement Converter — Cubic Inches, CC and Liters</title>
+<meta name="description" content="Convert engine displacement between cubic inches, cubic centimeters and liters, or calculate it from bore, stroke and cylinder count. 383, 426 Hemi and 440 presets included.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="logo" href="index.html">Muscle Car <span>Tools</span></a>
+<nav class="main">
+<a href="gear-ratio.html">Gear Ratio</a>
+<a href="tire-size.html">Tire Size</a>
+<a href="displacement.html" class="active">Displacement</a>
+<a href="horsepower.html">Horsepower</a>
+<a href="quarter-mile.html">Quarter-Mile ET</a>
+</nav>
+</div></header>
+<main><div class="wrap">
+<h1>Engine Displacement Converter</h1>
+<p class="lede">Muscle cars speak cubic inches; the rest of the world speaks liters. Convert between cubic inches, cc and liters, or work out displacement from bore and stroke. Defaults are the 440 Magnum: 4.32-inch bore, 3.75-inch stroke, eight cylinders.</p>
+
+<div class="calc">
+<div class="presets">
+<button type="button" data-bore="4.25" data-stroke="3.375">383 (4.25 × 3.375)</button>
+<button type="button" data-bore="4.25" data-stroke="3.75">426 Hemi (4.25 × 3.75)</button>
+<button type="button" data-bore="4.32" data-stroke="3.75">440 (4.32 × 3.75)</button>
+<button type="button" data-bore="4.00" data-stroke="3.48">350 Chevy (4.00 × 3.48)</button>
+</div>
+<div class="grid">
+<div><label for="bore">Bore (inches)</label><input id="bore" type="number" step="0.01" min="1" value="4.32"></div>
+<div><label for="stroke">Stroke (inches)</label><input id="stroke" type="number" step="0.01" min="1" value="3.75"></div>
+<div><label for="cyl">Cylinders</label><input id="cyl" type="number" step="1" min="1" value="8"></div>
+</div>
+<div class="results"><table>
+<tr><td>Displacement</td><td class="v" id="r-ci">—</td></tr>
+<tr><td>In cubic centimeters</td><td class="v" id="r-cc">—</td></tr>
+<tr><td>In liters</td><td class="v" id="r-l">—</td></tr>
+</table></div>
+</div>
+
+<div class="calc">
+<h2 style="margin-top:0">Quick converter</h2>
+<div class="grid">
+<div><label for="ci-in">Cubic inches</label><input id="ci-in" type="number" step="1" min="0" value="440"></div>
+<div><label for="cc-in">Cubic centimeters (cc)</label><input id="cc-in" type="number" step="1" min="0" value="7210"></div>
+<div><label for="l-in">Liters</label><input id="l-in" type="number" step="0.1" min="0" value="7.2"></div>
+</div>
+<p class="note">Type in any one box and the other two follow. 1 cubic inch = 16.387064 cc exactly.</p>
+</div>
+
+<h2>How it works</h2>
+<p>Displacement is the swept volume of all cylinders: <code>(π ÷ 4) × bore² × stroke × cylinders</code>. The factory numbers were rounded for the fender badge — a "440" actually displaces about 439.7 cubic inches, a "426 Hemi" about 425.6, and a "383" about 383.0. An overbore changes things quickly: a 440 bored 0.030 over becomes roughly a 446.</p>
+<p>In metric terms the big Mopars are properly big: a 383 is 6.3 liters, the 426 Hemi is 7.0 liters, and the 440 is 7.2 liters — bigger than almost any modern production V8. That is also why these engines make their torque so low in the rev range, and why gearing choices on the <a href="gear-ratio.html">gear ratio calculator</a> matter more for highway manners than for getting moving.</p>
+</div></main>
+<footer class="site"><div class="wrap">Muscle Car Tools — estimates only; verify before buying parts.</div></footer>
+<script src="js/calculators.js"></script>
+<script>
+(function(){
+  function val(id){return parseFloat(document.getElementById(id).value);}
+  function fmt(n,d){return isFinite(n)?n.toFixed(d):"—";}
+  function update(){
+    var ci=MuscleCalc.displacementCuIn(val("bore"),val("stroke"),val("cyl"));
+    document.getElementById("r-ci").textContent=fmt(ci,1)+" cu in";
+    document.getElementById("r-cc").textContent=fmt(MuscleCalc.cuInToCc(ci),0)+" cc";
+    document.getElementById("r-l").textContent=fmt(MuscleCalc.cuInToLiters(ci),2)+" L";
+  }
+  ["bore","stroke","cyl"].forEach(function(id){document.getElementById(id).addEventListener("input",update);});
+  document.querySelectorAll("[data-bore]").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.getElementById("bore").value=b.getAttribute("data-bore");
+      document.getElementById("stroke").value=b.getAttribute("data-stroke");
+      document.getElementById("cyl").value=8;
+      update();
+    });
+  });
+  var ciIn=document.getElementById("ci-in"),ccIn=document.getElementById("cc-in"),lIn=document.getElementById("l-in");
+  ciIn.addEventListener("input",function(){var ci=parseFloat(ciIn.value);ccIn.value=fmt(MuscleCalc.cuInToCc(ci),0);lIn.value=fmt(MuscleCalc.cuInToLiters(ci),2);});
+  ccIn.addEventListener("input",function(){var ci=MuscleCalc.ccToCuIn(parseFloat(ccIn.value));ciIn.value=fmt(ci,1);lIn.value=fmt(MuscleCalc.cuInToLiters(ci),2);});
+  lIn.addEventListener("input",function(){var ci=MuscleCalc.litersToCuIn(parseFloat(lIn.value));ciIn.value=fmt(ci,1);ccIn.value=fmt(MuscleCalc.cuInToCc(ci),0);});
+  update();
+})();
+</script>
+</body>
+</html>

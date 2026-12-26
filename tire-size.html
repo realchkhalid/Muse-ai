@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tire Size Comparison — Diameter, Revs per Mile and Speedometer Error</title>
+<meta name="description" content="Compare two metric tire sizes: overall diameter, circumference, revolutions per mile, speedometer error and actual speed after a tire swap.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="logo" href="index.html">Muscle Car <span>Tools</span></a>
+<nav class="main">
+<a href="gear-ratio.html">Gear Ratio</a>
+<a href="tire-size.html" class="active">Tire Size</a>
+<a href="displacement.html">Displacement</a>
+<a href="horsepower.html">Horsepower</a>
+<a href="quarter-mile.html">Quarter-Mile ET</a>
+</nav>
+</div></header>
+<main><div class="wrap">
+<h1>Tire Size Comparison</h1>
+<p class="lede">Swapping the skinny factory rubber for modern radials? Compare the old and new sizes to see the change in diameter, how many revolutions each makes per mile, and how far your speedometer will read off. Defaults compare a 235/60R15 front-runner size with the classic 275/60R15 rear.</p>
+
+<div class="calc">
+<div class="grid">
+<div><label for="w1">Old tire — width (mm)</label><input id="w1" type="number" step="5" min="100" value="235"></div>
+<div><label for="a1">Old tire — aspect ratio (%)</label><input id="a1" type="number" step="5" min="20" value="60"></div>
+<div><label for="r1">Old tire — rim diameter (in)</label><input id="r1" type="number" step="1" min="10" value="15"></div>
+<div><label for="w2">New tire — width (mm)</label><input id="w2" type="number" step="5" min="100" value="275"></div>
+<div><label for="a2">New tire — aspect ratio (%)</label><input id="a2" type="number" step="5" min="20" value="60"></div>
+<div><label for="r2">New tire — rim diameter (in)</label><input id="r2" type="number" step="1" min="10" value="15"></div>
+<div><label for="indicated">Speedometer reading (mph)</label><input id="indicated" type="number" step="1" min="0" value="65"></div>
+</div>
+<div class="results"><table>
+<tr><td>Old tire diameter</td><td class="v" id="r-old-dia">—</td></tr>
+<tr><td>New tire diameter</td><td class="v" id="r-new-dia">—</td></tr>
+<tr><td>Diameter change</td><td class="v" id="r-dia-diff">—</td></tr>
+<tr><td>Old tire revs per mile</td><td class="v" id="r-old-revs">—</td></tr>
+<tr><td>New tire revs per mile</td><td class="v" id="r-new-revs">—</td></tr>
+<tr><td>Speedometer error</td><td class="v" id="r-error">—</td></tr>
+<tr><td>Actual speed at entered reading</td><td class="v" id="r-actual">—</td></tr>
+</table></div>
+</div>
+
+<h2>How it works</h2>
+<p>A metric size like 275/60R15 reads as: 275&nbsp;mm section width, sidewall height equal to 60% of that width, on a 15-inch rim. Overall diameter is <code>rim + 2 × (width × aspect ÷ 100) ÷ 25.4</code> inches — for a 275/60R15 that is almost exactly 28.0 inches, which is why it fills a Charger or Road Runner rear wheelwell so well.</p>
+<p>Your speedometer counts driveshaft revolutions, so it only knows about the tire diameter the car was calibrated for. Fit a taller tire and each revolution carries the car farther: the speedometer reads low, and you are going faster than it says. The error is simply the ratio of the two diameters. A jump from 26 to 28 inches is about 7.7% — at an indicated 65&nbsp;mph you are really doing 70.</p>
+<p>Taller tires also act like taller gearing, dropping cruising RPM and softening launch. Check the combined effect on the <a href="gear-ratio.html">gear ratio calculator</a> before ordering.</p>
+</div></main>
+<footer class="site"><div class="wrap">Muscle Car Tools — estimates only; verify before buying parts.</div></footer>
+<script src="js/calculators.js"></script>
+<script>
+(function(){
+  var ids=["w1","a1","r1","w2","a2","r2","indicated"];
+  function val(id){return parseFloat(document.getElementById(id).value);}
+  function fmt(n,d){return isFinite(n)?n.toFixed(d):"—";}
+  function update(){
+    var oldDia=MuscleCalc.tireDiameterIn(val("w1"),val("a1"),val("r1"));
+    var newDia=MuscleCalc.tireDiameterIn(val("w2"),val("a2"),val("r2"));
+    var err=MuscleCalc.speedoErrorPct(oldDia,newDia);
+    document.getElementById("r-old-dia").textContent=fmt(oldDia,2)+" in";
+    document.getElementById("r-new-dia").textContent=fmt(newDia,2)+" in";
+    document.getElementById("r-dia-diff").textContent=(newDia-oldDia>=0?"+":"")+fmt(newDia-oldDia,2)+" in";
+    document.getElementById("r-old-revs").textContent=fmt(MuscleCalc.revsPerMile(oldDia),0);
+    document.getElementById("r-new-revs").textContent=fmt(MuscleCalc.revsPerMile(newDia),0);
+    document.getElementById("r-error").textContent=(err>=0?"+":"")+fmt(err,1)+"%";
+    document.getElementById("r-actual").textContent=fmt(val("indicated")*(1+err/100),1)+" mph";
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener("input",update);});
+  update();
+})();
+</script>
+</body>
+</html>

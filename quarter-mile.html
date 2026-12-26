@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quarter-Mile ET Estimator — Predict ET and Trap Speed from Horsepower</title>
+<meta name="description" content="Predict quarter-mile elapsed time and trap speed from horsepower and race weight. See what a 375 hp 440 Charger should run.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="logo" href="index.html">Muscle Car <span>Tools</span></a>
+<nav class="main">
+<a href="gear-ratio.html">Gear Ratio</a>
+<a href="tire-size.html">Tire Size</a>
+<a href="displacement.html">Displacement</a>
+<a href="horsepower.html">Horsepower</a>
+<a href="quarter-mile.html" class="active">Quarter-Mile ET</a>
+</nav>
+</div></header>
+<main><div class="wrap">
+<h1>Quarter-Mile ET Estimator</h1>
+<p class="lede">What should it run? Enter race weight (car + driver + fuel) and horsepower to predict quarter-mile ET and trap speed. Defaults are a 3,800&nbsp;lb Charger with the 440 Magnum's factory 375&nbsp;hp rating.</p>
+
+<div class="calc">
+<div class="presets">
+<button type="button" data-w="3800" data-hp="335">383 Charger (335 hp)</button>
+<button type="button" data-w="3800" data-hp="375">440 Magnum (375 hp)</button>
+<button type="button" data-w="3850" data-hp="425">426 Hemi (425 hp)</button>
+<button type="button" data-w="3400" data-hp="340">340 Duster (340 hp)</button>
+</div>
+<div class="grid">
+<div><label for="weight">Race weight (lb, car + driver)</label><input id="weight" type="number" step="10" min="500" value="3800"></div>
+<div><label for="hp">Horsepower</label><input id="hp" type="number" step="5" min="10" value="375"></div>
+</div>
+<div class="results"><table>
+<tr><td>Predicted quarter-mile ET</td><td class="v" id="r-et">—</td></tr>
+<tr><td>Predicted trap speed</td><td class="v" id="r-trap">—</td></tr>
+<tr><td>Power-to-weight</td><td class="v" id="r-ptw">—</td></tr>
+</table></div>
+</div>
+
+<h2>How it works</h2>
+<p>The estimator inverts the classic Hale formulas: <code>ET = 5.825 × (weight ÷ HP)^⅓</code> and <code>trap mph = 234 × (HP ÷ weight)^⅓</code>. Because both use a cube root, power has diminishing returns — doubling horsepower does not halve your ET, it cuts it by about 21%. Weight is just as powerful a lever: every 100&nbsp;lb removed from a 3,800&nbsp;lb car is worth roughly a tenth and a mile per hour at this level.</p>
+<p>Period road tests are a good reality check. A stock 440 Charger R/T on bias-ply tires ran low-14s at around 100&nbsp;mph in 1968–1970 magazine tests, while the formula predicts about 12.6 at 108&nbsp;mph — the difference is traction, gearing, tuning and gross versus net horsepower. On modern drag radials with a sorted combination, cars do approach the predicted numbers, which is exactly why the formula remains useful as a target.</p>
+<p>Already have a time slip? Work backwards to real power with the <a href="horsepower.html">horsepower estimator</a>.</p>
+</div></main>
+<footer class="site"><div class="wrap">Muscle Car Tools — estimates only; verify before buying parts.</div></footer>
+<script src="js/calculators.js"></script>
+<script>
+(function(){
+  var ids=["weight","hp"];
+  function val(id){return parseFloat(document.getElementById(id).value);}
+  function fmt(n,d){return isFinite(n)?n.toFixed(d):"—";}
+  function update(){
+    var w=val("weight"),hp=val("hp");
+    document.getElementById("r-et").textContent=fmt(MuscleCalc.etFromHp(w,hp),2)+" sec";
+    document.getElementById("r-trap").textContent=fmt(MuscleCalc.trapSpeedFromHp(w,hp),1)+" mph";
+    document.getElementById("r-ptw").textContent=fmt(w/hp,1)+" lb per hp";
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener("input",update);});
+  document.querySelectorAll("[data-hp]").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.getElementById("weight").value=b.getAttribute("data-w");
+      document.getElementById("hp").value=b.getAttribute("data-hp");
+      update();
+    });
+  });
+  update();
+})();
+</script>
+</body>
+</html>

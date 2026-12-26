@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gear Ratio Calculator — RPM and Speed for Muscle Cars</title>
+<meta name="description" content="Calculate cruising RPM and road speed from axle ratio, transmission gear and tire diameter. Compare 3.23, 3.55, 3.91 and 4.10 rear gears.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="logo" href="index.html">Muscle Car <span>Tools</span></a>
+<nav class="main">
+<a href="gear-ratio.html" class="active">Gear Ratio</a>
+<a href="tire-size.html">Tire Size</a>
+<a href="displacement.html">Displacement</a>
+<a href="horsepower.html">Horsepower</a>
+<a href="quarter-mile.html">Quarter-Mile ET</a>
+</nav>
+</div></header>
+<main><div class="wrap">
+<h1>Gear Ratio Calculator</h1>
+<p class="lede">How fast is the engine turning at highway speed — and how fast are you going at redline? Enter your rear axle ratio, transmission gear and rear tire height. Defaults match a typical 440 Charger on 275/60R15 rear tires with 3.55 gears.</p>
+
+<div class="calc">
+<div class="presets">
+<button type="button" data-axle="3.23">3.23 gears</button>
+<button type="button" data-axle="3.55">3.55 gears</button>
+<button type="button" data-axle="3.91">3.91 gears</button>
+<button type="button" data-axle="4.10">4.10 gears</button>
+</div>
+<div class="grid">
+<div><label for="axle">Rear axle ratio</label><input id="axle" type="number" step="0.01" min="1" value="3.55"></div>
+<div><label for="gear">Transmission gear ratio (1.00 = top gear, 0.70 = overdrive)</label><input id="gear" type="number" step="0.01" min="0.1" value="1.00"></div>
+<div><label for="tire">Rear tire diameter (inches)</label><input id="tire" type="number" step="0.1" min="10" value="28.0"></div>
+<div><label for="rpm">Engine RPM</label><input id="rpm" type="number" step="50" min="0" value="3000"></div>
+<div><label for="mph">Road speed (mph)</label><input id="mph" type="number" step="1" min="0" value="65"></div>
+</div>
+<div class="results"><table>
+<tr><td>Speed at entered RPM</td><td class="v" id="r-speed">—</td></tr>
+<tr><td>RPM at entered speed</td><td class="v" id="r-rpm">—</td></tr>
+<tr><td>RPM at 55 mph</td><td class="v" id="r-55">—</td></tr>
+<tr><td>RPM at 70 mph</td><td class="v" id="r-70">—</td></tr>
+</table></div>
+</div>
+
+<h2>How it works</h2>
+<p>The math is one line: <code>mph = (RPM × tire diameter) ÷ (transmission gear × axle ratio × 336.13)</code>, where tire diameter is in inches and 336.13 converts inches and minutes into miles and hours. Rearranged, it also gives RPM at any road speed.</p>
+<p>Two things catch people out. First, tire height matters as much as gearing: going from a 26-inch to a 28-inch rear tire drops cruising RPM by about 7%, roughly like swapping 3.55 gears for 3.31s. Second, an automatic's torque converter slips a few percent at cruise unless it locks up, so a non-lockup 727 or TH400 car will usually tach slightly higher than the calculator shows.</p>
+<p>Rule of thumb for a street big-block: 3.23s are relaxed highway gears, 3.55s are the classic all-round compromise, 3.91s wake the car up around town, and 4.10s are strip-first — over 3,100 rpm at 65 mph on a 28-inch tire without overdrive.</p>
+<p class="note">Not sure of your tire height? Work it out on the <a href="tire-size.html">tire size comparison</a> page.</p>
+</div></main>
+<footer class="site"><div class="wrap">Muscle Car Tools — estimates only; verify before buying parts.</div></footer>
+<script src="js/calculators.js"></script>
+<script>
+(function(){
+  var ids=["axle","gear","tire","rpm","mph"];
+  function val(id){return parseFloat(document.getElementById(id).value);}
+  function fmt(n,d){return isFinite(n)?n.toFixed(d):"—";}
+  function update(){
+    var axle=val("axle"),gear=val("gear"),tire=val("tire"),rpm=val("rpm"),mph=val("mph");
+    document.getElementById("r-speed").textContent=fmt(MuscleCalc.speedFromRpm(rpm,tire,gear,axle),1)+" mph";
+    document.getElementById("r-rpm").textContent=fmt(MuscleCalc.rpmFromSpeed(mph,tire,gear,axle),0)+" rpm";
+    document.getElementById("r-55").textContent=fmt(MuscleCalc.rpmFromSpeed(55,tire,gear,axle),0)+" rpm";
+    document.getElementById("r-70").textContent=fmt(MuscleCalc.rpmFromSpeed(70,tire,gear,axle),0)+" rpm";
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener("input",update);});
+  document.querySelectorAll("[data-axle]").forEach(function(b){
+    b.addEventListener("click",function(){document.getElementById("axle").value=b.getAttribute("data-axle");update();});
+  });
+  update();
+})();
+</script>
+</body>
+</html>
